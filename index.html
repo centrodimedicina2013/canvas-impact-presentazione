@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Canvas Impact Pricing - Epilazione</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --ink: #020617;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --dark: #0f172a;
+      --white: #ffffff;
+      --green-bg: #ecfdf5;
+      --green-line: #a7f3d0;
+      --green-ink: #064e3b;
+      --amber-bg: #fffbeb;
+      --amber-line: #fcd34d;
+      --amber-ink: #78350f;
+      --red-bg: #fef2f2;
+      --red-line: #fecaca;
+      --red-ink: #7f1d1d;
+      --sky-bg: #f0f9ff;
+      --sky-line: #7dd3fc;
+      --sky-ink: #075985;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+    .hero {
+      border-radius: 32px;
+      background: linear-gradient(135deg, #020617, #0f172a 55%, #1e293b);
+      color: white;
+      padding: 34px;
+      box-shadow: 0 22px 50px rgba(15,23,42,.16);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 7px 12px;
+      background: rgba(255,255,255,.1);
+      color: #cbd5e1;
+      border: 1px solid rgba(255,255,255,.14);
+      font-size: 14px;
+    }
+    h1 {
+      margin: 20px 0 0;
+      font-size: clamp(32px, 5vw, 56px);
+      line-height: 1;
+      letter-spacing: -.04em;
+      max-width: 900px;
+    }
+    .hero p {
+      max-width: 760px;
+      margin: 18px 0 0;
+      color: #cbd5e1;
+      line-height: 1.65;
+      font-size: 16px;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 8px 24px rgba(15,23,42,.05);
+    }
+    .kpi {
+      padding: 20px;
+    }
+    .kpi-label {
+      color: var(--muted);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 800;
+      margin-top: 8px;
+      letter-spacing: -.03em;
+    }
+    .kpi-note {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .positive { color: #059669; }
+    .negative { color: #dc2626; }
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1.4fr .9fr;
+      gap: 16px;
+      margin-top: 24px;
+      align-items: stretch;
+    }
+    .controls-card {
+      padding: 20px;
+    }
+    .section-label {
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    button {
+      border: 1px solid #cbd5e1;
+      background: white;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .14s ease, background .14s ease, color .14s ease, border .14s ease;
+    }
+    button:hover { transform: translateY(-1px); }
+    button.active {
+      background: var(--dark);
+      color: white;
+      border-color: var(--dark);
+    }
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .slider-title {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 800;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    .scenario {
+      font-size: 25px;
+      font-weight: 850;
+      margin-top: 4px;
+      letter-spacing: -.03em;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin-top: 20px;
+      accent-color: var(--dark);
+      cursor: pointer;
+    }
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .packages {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 20px;
+      margin-top: 24px;
+    }
+    .package-card {
+      padding: 20px;
+      overflow: hidden;
+    }
+    .package-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .sheet {
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .package-title {
+      font-size: 22px;
+      font-weight: 850;
+      margin-top: 6px;
+    }
+    .package-note {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .price-pill {
+      min-width: 158px;
+      border-radius: 18px;
+      background: var(--dark);
+      color: white;
+      padding: 14px;
+      text-align: right;
+    }
+    .price-pill small { color: #cbd5e1; font-size: 12px; }
+    .price-pill strong { display: block; font-size: 25px; margin-top: 3px; }
+    .price-delta {
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .compartment {
+      border: 1px solid;
+      border-radius: 20px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .compartment.green {
+      background: var(--green-bg);
+      border-color: var(--green-line);
+      color: var(--green-ink);
+    }
+    .compartment.amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-line);
+      color: var(--amber-ink);
+    }
+    .compartment.red {
+      background: var(--red-bg);
+      border-color: var(--red-line);
+      color: var(--red-ink);
+    }
+    .compartment-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .product-name {
+      font-weight: 850;
+      font-size: 15px;
+    }
+    .tech-line {
+      margin-top: 5px;
+      font-size: 12px;
+      opacity: .78;
+    }
+    .margin-real {
+      text-align: right;
+      min-width: 130px;
+    }
+    .margin-real small { opacity: .72; }
+    .margin-real strong { display: block; font-size: 27px; }
+    .progress {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      overflow: hidden;
+      margin-top: 15px;
+    }
+    .progress-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: currentColor;
+      transition: width .22s ease;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .metric {
+      border-radius: 14px;
+      background: rgba(255,255,255,.74);
+      padding: 12px;
+      min-height: 86px;
+    }
+    .metric.highlight-margin {
+      background: var(--amber-bg);
+      border: 2px solid var(--amber-line);
+      color: var(--amber-ink);
+      box-shadow: 0 0 0 3px rgba(245,158,11,.12);
+    }
+    .metric.highlight-discount {
+      background: var(--sky-bg);
+      border: 2px solid var(--sky-line);
+      color: var(--sky-ink);
+      box-shadow: 0 0 0 3px rgba(14,165,233,.12);
+    }
+    .metric-label {
+      font-size: 11px;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: .035em;
+      opacity: .72;
+    }
+    .metric-value {
+      margin-top: 5px;
+      font-size: 17px;
+      font-weight: 850;
+    }
+    .metric-base {
+      margin-top: 2px;
+      font-size: 12px;
+      opacity: .68;
+    }
+    .reading {
+      padding: 20px;
+      margin-top: 24px;
+    }
+    .reading h2 { margin: 0; font-size: 20px; }
+    .reading-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 14px;
+      margin-top: 14px;
+      color: #475569;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+    @media (max-width: 980px) {
+      .kpis, .packages, .controls-row, .reading-grid {
+        grid-template-columns: 1fr;
+      }
+      .metrics { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .package-head, .compartment-head {
+        flex-direction: column;
+      }
+      .price-pill, .margin-real {
+        text-align: left;
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="eyebrow">☰ Canvas impact pricing · Epilazione</div>
+      <h1>Impatto prezzo sui margini dei pacchetti</h1>
+      <p>La levetta modifica i prezzi definitivi presenti nell’Excel. Per ogni scheda pacchetto, il canvas ricalcola margine reale, marginalità su listino tecnico e sconto cliente sui comparti collegati.</p>
+    </section>
+
+    <section class="kpis">
+      <div class="card kpi">
+        <div class="kpi-label">€ Margine totale</div>
+        <div class="kpi-value" id="totalMargin">-</div>
+        <div class="kpi-note" id="marginImpact">-</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-label">% Margine medio</div>
+        <div class="kpi-value" id="avgMargin">-</div>
+        <div class="kpi-note">calcolato su listino tecnico</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-label">✓ Sconto medio cliente</div>
+        <div class="kpi-value" id="avgDiscount">-</div>
+        <div class="kpi-note">più basso se il prezzo sale</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-label">↓ Comparti sotto costo</div>
+        <div class="kpi-value" id="atRisk">-</div>
+        <div class="kpi-note" id="atRiskNote">-</div>
+      </div>
+    </section>
+
+    <section class="controls-row">
+      <div class="card controls-card">
+        <div class="section-label">Seleziona i pacchetti</div>
+        <div class="buttons" id="buttons"></div>
+      </div>
+      <div class="card controls-card">
+        <div class="slider-top">
+          <div>
+            <div class="slider-title">Levetta prezzo</div>
+            <div class="scenario" id="scenarioLabel">Scenario Excel</div>
+          </div>
+          <button id="reset">Reset</button>
+        </div>
+        <input id="deltaSlider" type="range" min="-20" max="20" step="1" value="0" aria-label="Variazione percentuale prezzo" />
+        <div class="range-labels"><span>-20%</span><span>0%</span><span>+20%</span></div>
+      </div>
+    </section>
+
+    <section class="packages" id="packages"></section>
+
+    <section class="card reading">
+      <h2>Lettura operativa</h2>
+      <div class="reading-grid">
+        <p>I pacchetti Aree Piccole sono lineari: ogni punto di prezzo in più aumenta il margine senza cambiare la struttura di costo.</p>
+        <p>I pacchetti Aree Grandi hanno due comparti: con lo stesso prezzo finale, Epilazione Viso ed Epilazione Inguine reagiscono in modo diverso perché cambia il costo di produzione.</p>
+        <p>Gambe 8 ha la leva economica più evidente: piccoli aumenti percentuali generano un impatto assoluto più forte sul margine.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const packageSheets = [
+      { id: "all", name: "Tutti i pacchetti" },
+      {
+        id: "aree-piccole-5",
+        name: "Aree Piccole 5",
+        sheet: "Pacchetto base 5",
+        finalPrice: 450,
+        sessions: 5,
+        note: "Prezzo definitivo da Excel: 450 €",
+        compartments: [
+          { name: "Epilazione Ascelle", unitPrice: 100, listPrice: 500, productionCost: 400 }
+        ]
+      },
+      {
+        id: "aree-piccole-8",
+        name: "Aree Piccole 8",
+        sheet: "Pacchetto base 8",
+        finalPrice: 720,
+        sessions: 8,
+        note: "Prezzo definitivo da Excel: 720 €",
+        compartments: [
+          { name: "Epilazione Ascelle", unitPrice: 100, listPrice: 800, productionCost: 640 }
+        ]
+      },
+      {
+        id: "aree-grandi-5",
+        name: "Aree Grandi 5",
+        sheet: "Pacchetto medio 5",
+        finalPrice: 590,
+        sessions: 5,
+        note: "Prezzo definitivo da Excel: 590 €",
+        compartments: [
+          { name: "Epilazione Inguine", unitPrice: 130, listPrice: 650, productionCost: 520 },
+          { name: "Epilazione Viso", unitPrice: 120, listPrice: 600, productionCost: 480 }
+        ]
+      },
+      {
+        id: "aree-grandi-8",
+        name: "Aree Grandi 8",
+        sheet: "Pacchetto medio 8",
+        finalPrice: 930,
+        sessions: 8,
+        note: "Prezzo definitivo da Excel: 930 €",
+        compartments: [
+          { name: "Epilazione Inguine", unitPrice: 130, listPrice: 1040, productionCost: 832 },
+          { name: "Epilazione Viso", unitPrice: 120, listPrice: 960, productionCost: 768 }
+        ]
+      },
+      {
+        id: "gambe-8",
+        name: "Gambe 8",
+        sheet: "Pacchetto Plus 8",
+        finalPrice: 1790,
+        sessions: 8,
+        note: "Prezzo definitivo da Excel: 1.790 €",
+        compartments: [
+          { name: "Gambe", unitPrice: 250, listPrice: 2000, productionCost: 1600 }
+        ]
+      }
+    ];
+
+    const packs = packageSheets.filter(p => p.id !== "all");
+    let focus = "all";
+    let delta = 0;
+
+    const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+    const pct = new Intl.NumberFormat("it-IT", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+    const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+    function trendText(value) {
+      if (value > 0) return "+" + euro.format(value);
+      return euro.format(value);
+    }
+
+    function marginTone(rate) {
+      if (rate < 0) return "red";
+      if (rate < .1) return "amber";
+      return "green";
+    }
+
+    function computeRows(visible) {
+      return visible.flatMap(pack => pack.compartments.map(item => {
+        const adjustedPrice = Math.round(pack.finalPrice * (1 + delta / 100));
+        const baselineMargin = pack.finalPrice - item.productionCost;
+        const currentMargin = adjustedPrice - item.productionCost;
+        return {
+          pack,
+          item,
+          adjustedPrice,
+          baselineMargin,
+          currentMargin,
+          marginRate: currentMargin / item.listPrice,
+          baselineMarginRate: baselineMargin / item.listPrice,
+          discountRate: (item.listPrice - adjustedPrice) / item.listPrice,
+          baselineDiscountRate: (item.listPrice - pack.finalPrice) / item.listPrice,
+          breakEvenDelta: ((item.productionCost / pack.finalPrice) - 1) * 100
+        };
+      }));
+    }
+
+    function renderButtons() {
+      const buttons = document.getElementById("buttons");
+      buttons.innerHTML = "";
+      packageSheets.forEach(item => {
+        const button = document.createElement("button");
+        button.textContent = item.name;
+        button.className = item.id === focus ? "active" : "";
+        button.onclick = () => {
+          focus = item.id;
+          render();
+        };
+        buttons.appendChild(button);
+      });
+    }
+
+    function renderKpis(rows) {
+      const baselineTotal = rows.reduce((sum, row) => sum + row.baselineMargin, 0);
+      const currentTotal = rows.reduce((sum, row) => sum + row.currentMargin, 0);
+      const totalListPrice = rows.reduce((sum, row) => sum + row.item.listPrice, 0);
+      const totalRevenue = rows.reduce((sum, row) => sum + row.adjustedPrice, 0);
+      const impact = currentTotal - baselineTotal;
+      const avgMargin = currentTotal / totalListPrice;
+      const avgDiscount = (totalListPrice - totalRevenue) / totalListPrice;
+      const risk = rows.filter(row => row.currentMargin < 0).length;
+
+      document.getElementById("totalMargin").textContent = euro.format(currentTotal);
+      const impactEl = document.getElementById("marginImpact");
+      impactEl.textContent = `${impact >= 0 ? "+" : ""}${euro.format(impact)} vs Excel`;
+      impactEl.className = "kpi-note " + (impact >= 0 ? "positive" : "negative");
+      document.getElementById("avgMargin").textContent = pct.format(avgMargin || 0);
+      document.getElementById("avgDiscount").textContent = pct.format(avgDiscount || 0);
+      document.getElementById("atRisk").textContent = risk;
+      document.getElementById("atRiskNote").textContent = `su ${rows.length} comparti visibili`;
+    }
+
+    function renderPackages(visible) {
+      const container = document.getElementById("packages");
+      container.innerHTML = "";
+
+      visible.forEach(pack => {
+        const adjustedPrice = Math.round(pack.finalPrice * (1 + delta / 100));
+        const priceDelta = adjustedPrice - pack.finalPrice;
+
+        const card = document.createElement("article");
+        card.className = "card package-card";
+
+        const head = document.createElement("div");
+        head.className = "package-head";
+        head.innerHTML = `
+          <div>
+            <div class="sheet">${pack.sheet}</div>
+            <div class="package-title">${pack.name}</div>
+            <div class="package-note">${pack.sessions} sessioni · ${pack.note}</div>
+          </div>
+          <div class="price-pill">
+            <small>Prezzo scenario</small>
+            <strong>${euro.format(adjustedPrice)}</strong>
+            <div class="price-delta ${priceDelta >= 0 ? "positive" : "negative"}">${priceDelta >= 0 ? "+" : ""}${euro.format(priceDelta)} vs Excel</div>
+          </div>
+        `;
+        card.appendChild(head);
+
+        pack.compartments.forEach(item => {
+          const baselineMargin = pack.finalPrice - item.productionCost;
+          const currentMargin = adjustedPrice - item.productionCost;
+          const baselineMarginRate = baselineMargin / item.listPrice;
+          const currentMarginRate = currentMargin / item.listPrice;
+          const baselineDiscount = (item.listPrice - pack.finalPrice) / item.listPrice;
+          const currentDiscount = (item.listPrice - adjustedPrice) / item.listPrice;
+          const marginDelta = currentMargin - baselineMargin;
+          const marginRateDelta = currentMarginRate - baselineMarginRate;
+          const breakEvenDelta = ((item.productionCost / pack.finalPrice) - 1) * 100;
+          const marginShare = clamp((currentMarginRate + 0.05) / 0.3, 0, 1) * 100;
+
+          const comp = document.createElement("div");
+          comp.className = `compartment ${marginTone(currentMarginRate)}`;
+          comp.innerHTML = `
+            <div class="compartment-head">
+              <div>
+                <div class="product-name">${item.name}</div>
+                <div class="tech-line">Listino tecnico: ${euro.format(item.listPrice)} · costo produzione: ${euro.format(item.productionCost)} · unitario: ${euro.format(item.unitPrice)}</div>
+              </div>
+              <div class="margin-real">
+                <small>Margine reale</small>
+                <strong>${euro.format(currentMargin)}</strong>
+                <div class="price-delta">${marginDelta >= 0 ? "+" : ""}${euro.format(marginDelta)} · ${marginRateDelta >= 0 ? "+" : ""}${pct.format(marginRateDelta)}</div>
+              </div>
+            </div>
+            <div class="progress"><div class="progress-bar" style="width:${marginShare}%"></div></div>
+            <div class="metrics">
+              <div class="metric highlight-margin">
+                <div class="metric-label">Margine % su listino</div>
+                <div class="metric-value">${pct.format(currentMarginRate)}</div>
+                <div class="metric-base">base ${pct.format(baselineMarginRate)}</div>
+              </div>
+              <div class="metric highlight-discount">
+                <div class="metric-label">Sconto cliente</div>
+                <div class="metric-value">${pct.format(currentDiscount)}</div>
+                <div class="metric-base">base ${pct.format(baselineDiscount)}</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">Break-even prezzo</div>
+                <div class="metric-value">${euro.format(item.productionCost)}</div>
+                <div class="metric-base">leva min. ${pct.format(breakEvenDelta / 100)}</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">Margine naturale</div>
+                <div class="metric-value">${euro.format(item.listPrice * .2)}</div>
+                <div class="metric-base">20% del listino</div>
+              </div>
+            </div>
+          `;
+          card.appendChild(comp);
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    function render() {
+      const visible = focus === "all" ? packs : packs.filter(pack => pack.id === focus);
+      const rows = computeRows(visible);
+
+      document.getElementById("scenarioLabel").textContent =
+        delta === 0 ? "Scenario Excel" : delta > 0 ? `+${delta}% prezzo` : `${delta}% prezzo`;
+
+      renderButtons();
+      renderKpis(rows);
+      renderPackages(visible);
+    }
+
+    document.getElementById("deltaSlider").addEventListener("input", (event) => {
+      delta = Number(event.target.value);
+      render();
+    });
+
+    document.getElementById("reset").addEventListener("click", () => {
+      delta = 0;
+      document.getElementById("deltaSlider").value = "0";
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
